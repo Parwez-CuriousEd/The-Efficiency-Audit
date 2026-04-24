@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efficiency Expert | Algorithm Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue: #318FC3;
+            --yellow: #E8D227;
+            --white: #F2F1E8;
+            --black: #232323;
+            --green: #4CAF50;
+            --red: #FF5252;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            /* Update 1: Linear gradient background for depth */
+            background: linear-gradient(180deg, #318FC3 0%, #1A5F8A 100%);
+            color: var(--white);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden; /* Prevent horizontal scroll from visual elements */
+            position: relative;
+        }
+
+        /* Update 2: Floating Background Visuals */
+        .curious-visuals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Let clicks pass through */
+            z-index: 0; /* Behind everything */
+            overflow: hidden;
+            opacity: 0.15; /* Subtle */
+        }
+
+        .floating-item {
+            position: absolute;
+            color: var(--white);
+            font-weight: bold;
+            font-size: 2rem;
+            animation: floatContinuous linear infinite;
+            bottom: -50px; /* Start off screen bottom */
+        }
+
+        /* Animation: Rise from bottom, fade in, fade out at top */
+        @keyframes floatContinuous {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Setup various floating items with different properties */
+        .v1  { left: 10%; animation-duration: 25s; font-size: 3rem; }
+        .v2  { left: 25%; animation-duration: 18s; animation-delay: -5s; font-size: 2rem; }
+        .v3  { left: 40%; animation-duration: 30s; animation-delay: -2s; font-size: 4rem; opacity: 0.05; }
+        .v4  { left: 60%; animation-duration: 22s; animation-delay: -10s; font-size: 2.5rem; }
+        .v5  { left: 75%; animation-duration: 28s; animation-delay: -15s; font-size: 3.5rem; }
+        .v6  { left: 90%; animation-duration: 20s; animation-delay: -8s; font-size: 2rem; }
+
+        /* --- Celebration Particles --- */
+        .confetti {
+            position: fixed; width: 10px; height: 10px; background: var(--yellow);
+            top: -10px; z-index: 99; animation: fall 3s linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- UI Elements - Ensure Z-index is higher than visuals --- */
+        .main-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+        .agent-box { margin-bottom: 20px; text-align: center; }
+        #robot-face { font-size: 80px; display: inline-block; transition: 0.3s; }
+        .bubble {
+            background: var(--white); border: 3px solid var(--black);
+            padding: 15px 25px; border-radius: 20px; font-weight: bold;
+            box-shadow: 4px 4px 0 var(--black); color: var(--black);
+            margin-top: 10px; display: inline-block;
+        }
+
+        /* --- Missions --- */
+        #stage-comparison, #stage-cleanup { display: none; width: 100%; max-width: 900px; text-align: center; }
+        .active { display: block !important; }
+
+        .compare-container { display: flex; gap: 25px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        .algo-card {
+            background: white; border: 4px solid var(--black); border-radius: 20px;
+            padding: 20px; width: 320px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 8px 0 var(--black); color: var(--black);
+        }
+        .step-item { background: #f0f0f0; margin: 8px 0; padding: 10px; border-radius: 8px; font-size: 0.95rem; text-align: left; }
+
+        .correct-choice { border-color: var(--green) !important; background-color: #e8f5e9 !important; box-shadow: 0 8px 0 var(--green) !important; }
+        .wrong-choice { border-color: var(--red) !important; background-color: #ffebee !important; box-shadow: 0 8px 0 var(--red) !important; }
+
+        /* --- Cleanup --- */
+        .cleanup-list { display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 20px; }
+        .trash-tile {
+            background: var(--yellow); border: 3px solid var(--black);
+            padding: 15px 20px; border-radius: 12px; width: 400px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold; box-shadow: 4px 4px 0 var(--black); color: var(--black);
+        }
+        .btn-trash { background: var(--black); color: var(--white); border: none; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+
+        .btn-main { background: var(--black); color: var(--white); border: 2px solid var(--white); padding: 15px 40px; border-radius: 12px; cursor: pointer; font-weight: bold; font-family: 'Outfit'; margin-top: 30px; }
+        
+        #grand-finale {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--blue); color: var(--white); display: none;
+            flex-direction: column; align-items: center; justify-content: center; z-index: 100;
+        }
+
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    </style>
+</head>
+<body>
+
+    <div class="curious-visuals">
+        <div class="floating-item v1">1</div>
+        <div class="floating-item v2">0</div>
+        <div class="floating-item v3">?</div>
+        <div class="floating-item v4">0</div>
+        <div class="floating-item v5">1</div>
+        <div class="floating-item v6">?</div>
+    </div>
+
+    <div id="grand-finale">
+        <h1 style="font-size: 4rem;">Concise master! 🥳</h1>
+        <p style="font-size: 1.5rem;">You removed all redundant steps.</p>
+        <button class="btn-main" onclick="location.reload()">Restart Training</button>
+    </div>
+
+    <div class="main-content">
+        <div class="agent-box">
+            <div id="robot-face">🤖</div><br>
+            <div class="bubble" id="speech">Identify the most efficient algorithm!</div>
+        </div>
+
+        <div id="stage-comparison" class="active">
+            <h3>Mission 1: The Logical Choice</h3>
+            <p>Which login algorithm is more concise?</p>
+            <div class="compare-container">
+                <div class="algo-card" id="card-a" onclick="makeChoice('a')">
+                    <h4>Algorithm A</h4>
+                    <div class="step-item">1. Click user icon</div>
+                    <div class="step-item">2. Check if mouse is on</div>
+                    <div class="step-item">3. Type password</div>
+                    <div class="step-item">4. Check mouse again</div>
+                    <div class="step-item">5. Press Enter</div>
+                </div>
+                <div class="algo-card" id="card-b" onclick="makeChoice('b')">
+                    <h4>Algorithm B</h4>
+                    <div class="step-item">1. Click user icon</div>
+                    <div class="step-item">2. Type password</div>
+                    <div class="step-item">3. Press Enter</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="stage-cleanup">
+            <h3>Mission 2: The Efficiency Audit</h3>
+            <p>Save the file. Remove 3 redundant steps.</p>
+            <div class="cleanup-list" id="cleanup-list"></div>
+            <button class="btn-main" onclick="verifyCleanup()">Verify Algorithm</button>
+        </div>
+    </div>
+
+    <script>
+        const auditData = [
+            { id: 1, text: "Click the File menu", extra: false },
+            { id: 2, text: "Check if the menu is open", extra: true },
+            { id: 3, text: "Select 'Save As'", extra: false },
+            { id: 4, text: "Move mouse to middle of screen", extra: true },
+            { id: 5, text: "Type the file name", extra: false },
+            { id: 6, text: "Wait for 5 seconds", extra: true },
+            { id: 7, text: "Click the Save button", extra: false }
+        ];
+
+        let currentSteps = [...auditData];
+
+        // Confetti Celebration
+        function createConfetti() {
+            for(let i=0; i<30; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = ['#E8D227', '#4CAF50', '#FFFFFF'][Math.floor(Math.random()*3)];
+                c.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        // Mission 1 Logic
+        function makeChoice(card) {
+            const cardA = document.getElementById('card-a');
+            const cardB = document.getElementById('card-b');
+            const face = document.getElementById('robot-face');
+
+            if (card === 'b') {
+                cardB.classList.add('correct-choice');
+                face.innerText = "😄";
+                createConfetti();
+                setTimeout(() => {
+                    document.getElementById('stage-comparison').classList.remove('active');
+                    document.getElementById('stage-cleanup').classList.add('active');
+                    renderCleanup();
+                    face.innerText = "🤖";
+                }, 2500);
+            } else {
+                cardA.classList.add('wrong-choice');
+                face.innerText = "😕";
+                face.classList.add('shake');
+                setTimeout(() => face.classList.remove('shake'), 400);
+            }
+        }
+
+        // Mission 2 Setup
+        function renderCleanup() {
+            const list = document.getElementById('cleanup-list');
+            list.innerHTML = '';
+            currentSteps.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'trash-tile';
+                div.innerHTML = `<span>${item.text}</span> <button class="btn-trash" onclick="removeStep(${item.id})">Remove</button>`;
+                list.appendChild(div);
+            });
+        }
+
+        function removeStep(id) {
+            currentSteps = currentSteps.filter(s => s.id !== id);
+            renderCleanup();
+        }
+
+        // Mission 2 Logic
+        function verifyCleanup() {
+            const hasExtra = currentSteps.some(s => s.extra);
+            const coreMissing = auditData.some(s => !s.extra && !currentSteps.includes(s));
+            const face = document.getElementById('robot-face');
+
+            if (!hasExtra && !coreMissing) {
+                createConfetti();
+                setTimeout(() => document.getElementById('grand-finale').style.display = 'flex', 1000);
+            } else {
+                face.innerText = "🧐";
+                face.classList.add('shake');
+                currentSteps = [...auditData];
+                setTimeout(() => { face.classList.remove('shake'); renderCleanup(); }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
